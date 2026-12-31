@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="bg-BG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f8f8" />
+    <script>
+      const systemDark = matchMedia("(prefers-color-scheme: dark)");
+      let themePreference;
+      try {
+        themePreference = localStorage.getItem("cboard-listen-theme");
+      } catch {}
+      function applyTheme() {
+        const dark = themePreference
+          ? themePreference === "dark"
+          : systemDark.matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = dark
+          ? "#10191e"
+          : "#f5f8f8";
+        const toggle = document.getElementById("theme");
+        if (toggle) toggle.setAttribute("aria-pressed", String(dark));
+      }
+      applyTheme();
+      systemDark.addEventListener("change", applyTheme);
+    </script>
+    <title>Българско произношение · Cboard</title>
+    <link rel="stylesheet" href="review.css?v=bg-BG-f6489fa9aed2" />
+    <script defer src="catalog.js?v=bg-BG-f6489fa9aed2"></script>
+    <script defer src="keys.js?v=bg-BG-f6489fa9aed2"></script>
+    <script defer src="pictures.js?v=bg-BG-f6489fa9aed2"></script>
+    <script defer src="app.js?v=bg-BG-f6489fa9aed2"></script>
+  </head>
+  <body>
+    <header>
+      <a
+        class="brand"
+        href="https://github.com/cboard-org/bulgarian-pronunciation#credits"
+        target="_blank"
+        rel="noopener"
+        aria-label="Автори и лицензи на изображенията"
+        title="Artwork credits and licenses"
+      ></a>
+      <span class="title">Българско произношение</span>
+      <button id="theme" aria-label="Тъмна тема" title="Тъмна тема">
+        <i data-icon="moon"></i><i data-icon="sun"></i>
+      </button>
+      <button
+        id="audioSettings"
+        data-icon="speaker"
+        aria-label="Настройки на гласа"
+        aria-haspopup="dialog"
+      >
+        <span id="voiceName">Глас</span>
+      </button>
+      <button
+        id="export"
+        data-icon="export"
+        title="Изтегляне на оценките като JSON"
+        disabled
+      >
+        Експорт
+      </button>
+    </header>
+    <main>
+      <nav aria-label="Навигация">
+        <div class="setPicker">
+          <span aria-hidden="true" id="listName"></span
+          ><i aria-hidden="true" data-icon="down"></i>
+          <select id="setPicker" aria-label="Избор на група"></select>
+        </div>
+        <progress
+          id="progress"
+          aria-label="Оценени примери"
+          max="50"
+          value="0"
+        ></progress>
+        <span id="progressText"></span>
+        <button id="prev" data-icon="left" aria-label="Назад"></button>
+        <button
+          id="next"
+          data-icon="right"
+          aria-label="Пропусни"
+          title="Пропусни"
+        ></button>
+      </nav>
+      <section id="work" aria-label="Сравни произношенията">
+        <div class="meaning">
+          <div id="art" aria-hidden="true"></div>
+          <div id="details" aria-live="polite" aria-atomic="true">
+            <h1 lang="en" id="en"></h1>
+            <p id="cue"></p>
+          </div>
+        </div>
+        <div class="player">
+          <button class="primary" id="both">
+            <i data-icon="play"></i>Чуй и двете
+          </button>
+        </div>
+        <div
+          id="pair"
+          role="group"
+          aria-label="Избери по-ясното произношение"
+          aria-describedby="rule"
+        >
+          <div class="reading">
+            <button id="a" class="listen">
+              <span class="caption"><i data-icon="speaker"></i>Сега</span
+              ><strong id="before" lang="bg-BG"></strong>
+            </button>
+            <button id="chooseA" class="vote" aria-keyshortcuts="1">
+              Избери първото<kbd aria-hidden="true">1</kbd>
+            </button>
+          </div>
+          <div class="reading" id="marked">
+            <button id="b" class="listen">
+              <span class="caption"><i data-icon="speaker"></i>Проба</span
+              ><strong id="after" lang="bg-BG"></strong>
+            </button>
+            <button id="chooseB" class="vote" aria-keyshortcuts="2">
+              Избери второто<kbd aria-hidden="true">2</kbd>
+            </button>
+          </div>
+        </div>
+        <div class="secondary">
+          <span id="rule" class="sr">Чуй първо и двете версии.</span
+          ><button class="alt" id="same">Звучат еднакво</button
+          ><button class="alt" id="flag">Нито едно</button>
+        </div>
+        <div id="feedback">
+          <span id="msg" role="status"></span
+          ><button id="undo" data-icon="undo" hidden>Отмени</button>
+        </div>
+        <span class="sr" id="announcer" role="status"></span>
+      </section>
+      <section id="complete" hidden>
+        <i data-icon="check"></i>
+        <h1 id="headline">Готово</h1>
+        <p id="summary"></p>
+        <button id="download" class="primary" data-icon="export">
+          Изтегли оценките
+        </button>
+        <button id="continue">Продължи</button
+        ><button id="undoLast" data-icon="undo">Отмени избора</button>
+      </section>
+      <p id="storage" class="warn" hidden role="alert"></p>
+    </main>
+    <dialog id="settings" aria-labelledby="speechHeading">
+      <div class="heading">
+        <h2 id="speechHeading">Възпроизвеждане</h2>
+        <button data-close aria-label="Затвори" data-icon="close"></button>
+      </div>
+      <div id="voiceSelect">
+        <label for="voice">Глас</label
+        ><select id="voice"></select>
+      </div>
+      <p class="warn" id="warning" hidden>
+        Инсталирай български глас и рестартирай браузъра.
+      </p>
+      <div id="voiceCheck" hidden>
+        <p>
+          Първо изпробвай гласа на Android. Устройството може да използва онлайн
+          услуга.
+        </p>
+        <button class="link" id="testSpeech" data-icon="play">
+          Проба на гласа · Здравейте
+        </button>
+        <p id="testResult" role="status"></p>
+        <button class="link" id="useSpeech" hidden>
+          Да, чух българска реч
+        </button>
+      </div>
+      <div id="playbackOptions">
+        <label for="speed">Скорост</label
+        ><select id="speed">
+          <option value="1">Нормално</option>
+          <option value=".8">Бавно</option>
+          <option value=".65">По-бавно</option>
+        </select>
+        <p class="sub">
+          Оценките се пазят в този браузър поотделно за всеки глас и скорост.
+          Онлайн гласовете може да изпращат текста до услуга за синтез на реч.
+        </p>
+        <label class="switch"
+          ><input type="checkbox" id="auto" />Автоматично пускане на следващата
+          двойка</label
+        >
+        <button class="primary" data-close>Готово</button>
+      </div>
+    </dialog>
+    <noscript>Включи JavaScript, за да чуеш примерите.</noscript>
+  </body>
+</html>
